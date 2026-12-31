@@ -41,7 +41,7 @@ The trait tree joins species by average linkage (UPGMA) of the distances between
 - Play the run, or drag across the curve of lineages through time.
 - Point at a species in one figure to find it in the others.
 - Start from a ready-made setting: Balanced, High turnover, Rapid radiation or Traits held back.
-- Save the picture (PNG), both trees (Newick) or the whole run (JSON).
+- Save the image (PNG), both trees (Newick) or the whole run (JSON).
 - Copy the link. The address holds the settings, the seed and the moment on the screen.
 
 ## The file
