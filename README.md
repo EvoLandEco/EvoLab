@@ -21,8 +21,6 @@ EvoLab simulates diversification one event at a time and keeps the whole record,
 
 ![Two trees with bands that join the same species, and a plot of species in trait space.](assets/screenshots/UI-B.png)
 
-[Sub-Species Level Diversification and Phylogeny Reconstruction](https://qtj.me/writing/subspecies-level-diversification/) explains the ideas behind these figures and how to read them.
-
 ## The model
 
 A run starts with one lineage. The waiting times between events are exponential (Gillespie's algorithm). At each event, one living lineage
