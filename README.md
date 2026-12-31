@@ -1,111 +1,71 @@
 # EvoLab
 
-**A diversification simulator for lineage history, coarse-grained taxa, and trait-based tree reconstruction.**  
-Static HTML app for exploring budding lineages, species-level coarsening, extinction, and how trait summaries can disagree with event history.
+**Watch lineages bud, change and die out, choose what counts as a species, and compare the tree of their history with the tree of their traits.**
 
-[![Version](https://img.shields.io/badge/version-v0.1--alpha-3b82f6)](#)
+[![Version](https://img.shields.io/badge/version-v0.2--alpha-1d2ccf)](#)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 [![Last Commit](https://img.shields.io/github/last-commit/EvoLandEco/EvoLab)](https://github.com/EvoLandEco/EvoLab)
----
 
-## What is EvoLab?
+**[Open EvoLab](https://qtj.me/explorations/evolab.html)** in the browser, or download `evolab.html` and open it from disk.
 
-EvoLab is an interactive teaching and exploration tool built around a continuous-time budding diversification process.
+![EvoLab. On the left, lineages through time as thin lines, with coloured bands that group them into species. On the right, the model in sentences with adjustable numbers.](assets/screenshots/UI-A.png)
 
-- Each extant lineage can produce a clonal daughter, produce a mutating daughter, or go extinct.
-- The simulator tracks the full lineage record through time rather than jumping straight to a final tree.
-- A coarsening rule turns lineage-level events into observed "species" by requiring a chosen number of mutational steps before naming a new taxon.
-- The same run is then shown through linked views: full history, coarsened chronogram, history tree, trait tree, lineages through time, and trait space.
+## What it shows
 
-For the full discussion and interpretation, see **[the blog post](https://qtj.me/blog-Subspecies-Level-Diversification.html)**.
+EvoLab simulates diversification one event at a time and keeps the whole record, before any of it is reduced to a tree. All figures show the same run at the same moment:
 
-Control             |  Visualizations
-:-------------------------:|:-------------------------:
-![Screenshot 1](assets/screenshots/UI-A.png)  |  ![Screenshot 2](assets/screenshots/UI-B.png)
+- **The record.** Every lineage is a line, and the lineages of one species share a coloured band.
+- **Lineages and species through time.** This curve is also the slider that moves the run forwards and back.
+- **Two trees, face to face.** One is the history of the species. The other is what their traits alone suggest. Groups found in both are blue.
+- **Trait space.** Each species is joined to the one it came from, in the plane where species differ most.
 
----
+![Two trees with bands that join the same species, and a plot of species in trait space.](assets/screenshots/UI-B.png)
 
-## What's included
+[Sub-Species Level Diversification and Phylogeny Reconstruction](https://qtj.me/writing/subspecies-level-diversification/) explains the ideas behind these figures and how to read them.
 
-- `evolab.html`: the whole simulator in one file
-- Seeded preset scenarios for balanced exploration, high turnover, rapid radiation, and OU-like trait constraint
-- JSON export for complete run history
-- Newick export for the history tree and the trait tree
-- Light and dark display support
+## The model
 
----
+A run starts with one lineage. The waiting times between events are exponential (Gillespie's algorithm). At each event, one living lineage
 
-## Quickstart
+- buds an identical daughter, which has the same traits,
+- buds a changed daughter, whose traits each take a random step, or
+- dies out.
 
-### 1. Clone
-```bash
-git clone https://github.com/EvoLandEco/EvoLab.git
-cd EvoLab
+The steps wander freely (Brownian) or are pulled back to the starting point (OU).
+
+Species are read from the record by a rule: a daughter founds a new species once a chosen number of changes have built up since the last founder. At 0, every daughter does.
+
+The trait tree joins species by average linkage (UPGMA) of the distances between their traits. EvoLab counts the groups that both trees share and correlates the number of splits between two species in one tree and in the other, over all pairs of species.
+
+## Using it
+
+- Drag a blue number in the text, or select it and press the arrow keys. The run is computed again with the same seed, so the difference comes from that setting.
+- Play the run, or drag across the curve of lineages through time.
+- Point at a species in one figure to find it in the others.
+- Start from a ready-made setting: Balanced, High turnover, Rapid radiation or Traits held back.
+- Save the picture (PNG), both trees (Newick) or the whole run (JSON).
+- Copy the link. The address holds the settings, the seed and the moment on the screen.
+
+## The file
+
+`evolab.html` holds the model, the interface, the styles and the fonts. It uses no external libraries and works offline. In the script, the random numbers and the model come first and do not depend on the page, so `evolve`, `speciate` and the tree functions can be used elsewhere.
+
+To put EvoLab into a page of your own:
+
+```html
+<iframe src="evolab.html" title="EvoLab" style="width: 100%; height: 80vh; border: 0"></iframe>
 ```
 
-### 2. Serve the repository root
-Browsers handle clipboard features more reliably over `http://` than `file://`, so run a tiny local server from the repo root:
+In a frame from the same site, EvoLab follows the light or dark theme of the page around it (`class="dark"` or `data-theme` on `<html>`).
 
-```bash
-python -m http.server 8000
-```
+## Changes in v0.2
 
-### 3. Open in a browser
-```text
-http://localhost:8000/evolab.html
-```
-
-The page loads D3, numeric.js, Bootstrap, and Font Awesome from public CDNs, so the browser session needs internet access unless you vendor those files locally.
-
----
-
-## How the simulator works
-
-Each run starts with one lineage. Event times are sampled in continuous time with a Gillespie-style stochastic simulation algorithm. At each event, one extant lineage is chosen and one of three outcomes happens:
-
-- **Clonal birth**: a daughter lineage inherits the parent's trait vector
-- **Mutating birth**: a daughter lineage receives a trait step and may contribute toward a new observed taxon
-- **Death**: the lineage is marked extinct and stops participating in later events
-
-Observed taxa are built from the lineage record by a coarsening rule:
-
-- At **coarsen level 0**, every new lineage can become a named taxon right away
-- At higher coarsen levels, mutational steps must accumulate before a new taxon is recorded
-
-The simulator then derives:
-
-- A **full lineage chronogram**
-- A **coarsened species chronogram**
-- A **history tree** from the coarsened event table
-- A **trait tree** built from observed trait distances with UPGMA
-- A **lineages-through-time** summary
-- A **trait-space** view using the first two trait axes or PCA when needed
-
----
-
-## How to use
-
-1. Pick a preset or enter your own rates.
-2. Set the step limit and coarsen level.
-3. Choose a trait model:
-   - **Brownian steps** for unconstrained wandering
-   - **OU-like pull** for movement toward an optimum
-4. Press **Grow** to animate the run, or **Step** to inspect the process one event at a time.
-5. Use **Export JSON**, **Copy history Newick**, and **Copy trait Newick** when you want to reuse a run elsewhere.
-
----
-
-## Acknowledgements
-
-EvoLab uses:
-
-- **D3.js** for the interactive graphics
-- **numeric.js** for the PCA fallback
-- **Bootstrap** for interface primitives
-- **Font Awesome** for UI icons
-
----
+- A new interface: one large figure of the record, the two trees face to face, and the model in sentences.
+- A run is computed at once. You can go back and forth in it, and a link opens the same run at the same moment.
+- The agreement between the two trees uses all pairs of species. Version 0.1 used about half of them, so its values differ.
+- The trait tree is saved with branch lengths. Version 0.1 wrote the heights of the nodes in their place.
+- A seed gives the same lineages as before.
 
 ## License
 
-MIT License.
+MIT License. The fonts, Funnel Display and Funnel Sans, are under the SIL Open Font License 1.1.
