@@ -6,7 +6,7 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 [![Last Commit](https://img.shields.io/github/last-commit/EvoLandEco/EvoLab)](https://github.com/EvoLandEco/EvoLab)
 
-**[Open EvoLab](https://qtj.me/explorations/evolab.html)** in the browser, or download `evolab.html` and open it from disk.
+**[Open EvoLab](https://tianjian.ai/explorations/evolab.html)** in the browser, or download `evolab.html` and open it from disk.
 
 ![EvoLab. On the left, lineages through time as thin lines, with coloured bands that group them into species. On the right, the model in sentences with adjustable numbers.](assets/screenshots/UI-A.png)
 
